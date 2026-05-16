@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Builder App | Générateur de Quiz Interactif</title>
+    <meta name="description" content="Créez et jouez à des quiz interactifs avec Quiz Builder App. Utilisez l'API Open Trivia ou créez vos propres défis.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <span class="logo-icon">🧩</span>
+                <h1>QuizBuilder</h1>
+            </div>
+            <ul class="nav-links">
+                <li><button class="nav-btn active" data-section="home">Accueil</button></li>
+                <li><button class="nav-btn" data-section="play">Jouer</button></li>
+                <li><button class="nav-btn" data-section="builder">Créer</button></li>
+                <li><button class="nav-btn" data-section="history">Historique</button></li>
+            </ul>
+            <div class="theme-toggle">
+                <button id="theme-btn" title="Changer le thème">🌙</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Home Section -->
+        <section id="home-section" class="active">
+            <div class="hero">
+                <h2>Prêt à tester vos connaissances ?</h2>
+                <p>Jouez à des milliers de quiz via notre API partenaire ou créez vos propres quiz personnalisés en quelques clics.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="app.navigateTo('play')">Commencer à jouer</button>
+                    <button class="btn btn-secondary" onclick="app.navigateTo('builder')">Créer mon quiz</button>
+                </div>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">🌐</span>
+                    <h3>API Externe</h3>
+                    <p>Accédez à une base de données mondiale de questions variées.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🛠️</span>
+                    <h3>Quiz Builder</h3>
+                    <p>Concevez vos propres questions et partagez-les localement.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <h3>Historique</h3>
+                    <p>Suivez votre progression et vos meilleurs scores au fil du temps.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Play Section -->
+        <section id="play-section">
+            <div class="play-options card">
+                <h2>Configuration du Quiz</h2>
+                <div class="form-group">
+                    <label for="quiz-source">Source des questions :</label>
+                    <select id="quiz-source">
+                        <option value="api">API Open Trivia (Mélange)</option>
+                        <option value="custom">Mes Quiz Créés</option>
+                    </select>
+                </div>
+                <div id="api-options">
+                    <div class="form-group">
+                        <label for="quiz-category">Catégorie :</label>
+                        <select id="quiz-category">
+                            <option value="any">Toutes les catégories</option>
+                            <option value="9">Culture Générale</option>
+                            <option value="18">Informatique</option>
+                            <option value="21">Sports</option>
+                            <option value="23">Histoire</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quiz-difficulty">Difficulté :</label>
+                        <select id="quiz-difficulty">
+                            <option value="any">Toutes</option>
+                            <option value="easy">Facile</option>
+                            <option value="medium">Moyen</option>
+                            <option value="hard">Difficile</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="start-quiz-btn" class="btn btn-primary">Lancer le Quiz</button>
+            </div>
+
+            <div id="quiz-game" class="hidden">
+                <div class="game-header">
+                    <div class="progress-container">
+                        <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="game-info">
+                        <span id="question-counter">Question 1/10</span>
+                        <span id="timer">⏱️ 15s</span>
+                        <span id="current-score">Score: 0</span>
+                    </div>
+                </div>
+                <div id="question-card" class="card question-card">
+                    <h3 id="question-text">Chargement de la question...</h3>
+                    <div id="options-container" class="options-grid">
+                        <!-- Options will be injected here -->
+                    </div>
+                </div>
+                <div id="feedback" class="feedback-msg hidden"></div>
+            </div>
+
+            <div id="quiz-results" class="card hidden">
+                <h2>Quiz Terminé ! 🏆</h2>
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Score Final</span>
+                        <span id="final-score" class="stat-value">0/10</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Précision</span>
+                        <span id="accuracy" class="stat-value">0%</span>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="btn btn-primary" onclick="app.resetQuiz()">Rejouer</button>
+                    <button class="btn btn-secondary" onclick="app.navigateTo('home')">Retour à l'accueil</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Builder Section -->
+        <section id="builder-section">
+            <div class="builder-container card">
+                <h2>🛠️ Quiz Builder</h2>
+                <p>Créez vos propres questions personnalisées.</p>
+                <form id="quiz-form">
+                    <div class="form-group">
+                        <label for="q-text">Question :</label>
+                        <input type="text" id="q-text" placeholder="Entrez votre question ici..." required>
+                    </div>
+                    <div class="options-inputs">
+                        <div class="form-group">
+                            <label>Réponses (Cochez la bonne réponse) :</label>
+                            <div class="option-input-group">
+                                <input type="radio" name="correct-answer" value="0" required checked>
+                                <input type="text" class="opt-text" placeholder="Option 1" required>
+                            </div>
+                            <div class="option-input-group">
+                                <input type="radio" name="correct-answer" value="1">
+                                <input type="text" class="opt-text" placeholder="Option 2" required>
+                            </div>
+                            <div class="option-input-group">
+                                <input type="radio" name="correct-answer" value="2">
+                                <input type="text" class="opt-text" placeholder="Option 3" required>
+                            </div>
+                            <div class="option-input-group">
+                                <input type="radio" name="correct-answer" value="3">
+                                <input type="text" class="opt-text" placeholder="Option 4" required>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer la question</button>
+                </form>
+                <div id="custom-questions-list" class="mt-4">
+                    <h3>Mes Questions (<span id="custom-count">0</span>)</h3>
+                    <div id="questions-preview"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history-section">
+            <div class="history-container card">
+                <div class="history-header">
+                    <h2>📂 Historique des scores</h2>
+                    <button id="clear-history" class="btn btn-danger btn-sm">Supprimer tout</button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- History items will be injected here -->
+                    <p class="empty-msg">Aucun score enregistré pour le moment.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loader -->
+    <div id="loader" class="loader-overlay hidden">
+        <div class="spinner"></div>
+        <p>Chargement des questions...</p>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Quiz Builder App - Projet Pédagogique JavaScript</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
